@@ -40,3 +40,15 @@ Open http://127.0.0.1:5001
 
 ## Legal
 Prep Loop isn't endorsed by Riot Games and doesn't reflect its views. League of Legends is a trademark of Riot Games, Inc.
+
+## Run locally
+
+    git clone https://github.com/archiep867-sys/prep-loop.git
+    cd prep-loop
+    python3 -m http.server 8000
+
+Then open http://localhost:8000
+
+## AI workflow
+
+See [AI_SHOWCASE.md](AI_SHOWCASE.md).
