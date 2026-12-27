@@ -1,3 +1,6 @@
 .env
 data/
 *.jsonl
+.venv/
+__pycache__/
+*.zst

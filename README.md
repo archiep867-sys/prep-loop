@@ -18,3 +18,11 @@ The first prototype was generated with Claude (AI). Add your own work and the Je
 
 ## Legal
 Prep Loop isn't endorsed by Riot Games and doesn't reflect its views. League of Legends is a trademark of Riot Games, Inc.
+
+## Flask version
+Clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter next to this folder, then:
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    python3 app.py
