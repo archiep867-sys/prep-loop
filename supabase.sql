@@ -1,0 +1,15 @@
+create table profiles(id uuid primary key references auth.users on delete cascade, email text, is_admin boolean not null default false, blocked boolean not null default false);
+create table prep(user_id uuid primary key references auth.users on delete cascade, data jsonb not null, updated_at timestamptz not null);
+alter table profiles enable row level security;
+alter table prep enable row level security;
+create function is_admin() returns boolean language sql security definer set search_path='' as $$ select exists(select 1 from public.profiles where id=auth.uid() and is_admin and not blocked) $$;
+create function is_active() returns boolean language sql security definer set search_path='' as $$ select exists(select 1 from public.profiles where id=auth.uid() and not blocked) $$;
+create policy read_profile on profiles for select using (id=auth.uid() or is_admin());
+create policy admin_profile on profiles for update using (is_admin()) with check (is_admin());
+create policy read_prep on prep for select using ((user_id=auth.uid() and is_active()) or is_admin());
+create policy add_prep on prep for insert with check (user_id=auth.uid() and is_active());
+create policy edit_prep on prep for update using (user_id=auth.uid() and is_active()) with check (user_id=auth.uid() and is_active());
+create policy admin_delete on prep for delete using (is_admin());
+create function new_user() returns trigger language plpgsql security definer set search_path='' as $$ begin insert into public.profiles(id,email) values(new.id,new.email); return new; end $$;
+create trigger on_signup after insert on auth.users for each row execute function new_user();
+insert into profiles(id,email) select id,email from auth.users;

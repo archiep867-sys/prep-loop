@@ -50,7 +50,9 @@ const tabs={Scout:"M10 4a6 6 0 1 0 0 12a6 6 0 0 0 0-12M15 15l6 6",Plan:"M4 4h7v1
 const roles={Top:"M4 20V4h16M9 9h4",Jungle:"M12 21C5 16 5 9 5 3c5 4 7 8 7 18c0-10 2-14 7-18c0 6 0 13-7 18",Mid:"M4 20L20 4M4 14v6h6M14 4h6v6",ADC:"M4 20L18 6M10 5h9v9",Support:"M12 3l8 4v6l-8 8-8-8V7zM12 8v8M8 12h8",Flex:"M12 4v16M4 12h16"};
 const roleOf={Azir:"Mid",Vi:"Jungle",Rumble:"Top",Kalista:"ADC",Orianna:"Mid","Jarvan IV":"Jungle",Renekton:"Top",Ashe:"ADC"};
 $("logo").innerHTML=`<svg class="mark" width="56" height="56" viewBox="0 0 64 64" fill="none" role="img" aria-label="Prep Loop logo"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22D3EE"/><stop offset=".5" stop-color="#8B5CF6"/><stop offset="1" stop-color="#F0ABFC"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="#0d1020" stroke="url(#lg1)" stroke-width="2"/><path class="trace" pathLength="100" d="M32 32C26 22 12 22 12 32s14 10 20 0 20-10 20 0-14 10-20 0" stroke="url(#lg1)" stroke-width="5" stroke-linecap="round"/><path d="M26 12l-6 5 6 5M38 12l6 5-6 5" stroke="#C8AA6E" stroke-width="3"/><path d="M27 51h10" stroke="#C8AA6E" stroke-width="3"/></svg>`;
-const hex=c=>`<span class="hex" aria-hidden="true">${c.slice(0,2)}</span>`;
+const aid=c=>({"Kai’Sa":"Kaisa","Kai'Sa":"Kaisa",Wukong:"MonkeyKing"})[c]||c.replace(/[^A-Za-z]/g,"");
+const pic=(c,k="tiles")=>`<img src="https://ddragon.leagueoflegends.com/cdn/img/champion/${k}/${aid(c)}_0.jpg" alt="" onerror="this.remove()">`;
+const hex=c=>`<span class="hex" aria-hidden="true">${c.slice(0,2)}${pic(c)}</span>`;
 const word=g=>(g.t=="bans"?"They ban ":"They pick ")+g.c;
 const usual=g=>g.u??rate[g.t][g.c]??0;
 const esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
@@ -162,5 +164,271 @@ document.addEventListener("dragover",e=>{const z=zone(e);if(z){e.preventDefault(
 document.addEventListener("dragleave",e=>zone(e)?.classList.remove("over"));
 document.addEventListener("drop",e=>{const z=zone(e);if(!z)return;e.preventDefault();z.classList.remove("over");const c=e.dataTransfer.getData("text");if(db[c]?.[0]==z.querySelector("[data-pick]").dataset.pick)place(c);else toast("That champion belongs in another role")});
 draw();
+</script>
+<style id="prep-art">
+.hex{position:relative;width:52px;height:58px}.hex img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero{position:relative;height:200px;margin-top:16px;border:1px solid var(--gold);border-radius:10px;overflow:hidden}
+.hero img,.art{width:100%;object-fit:cover;object-position:50% 20%}.hero img{height:100%}
+.hero div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:end;padding:16px;background:linear-gradient(transparent 30%,#090d18ee)}
+.hero h2{margin:0;color:var(--gold);font-size:34px}
+.art{display:block;height:130px;border-radius:6px;margin-bottom:10px}
+.champ img{width:28px;height:28px;border-radius:4px;vertical-align:middle;margin-right:6px}
+</style>
+<script>
+const heroes={Scout:["Ashe","Scout the opponent"],Plan:["Azir","Plan the draft"],Play:["Vi","Play the plan"],Learn:["Orianna","Learn what held up"],Match:["Jarvan IV","Match room"]};
+const plain=draw;
+draw=function(){plain();const v=$("view"),x=heroes[tab];
+if(x)v.insertAdjacentHTML("afterbegin",`<div class="hero">${pic(x[0],"splash")}<div><h2>${x[1]}</h2></div></div>`);
+if(tab=="Scout"&&!s.text)v.querySelectorAll(".flip .in>div:first-child").forEach((c,i)=>c.insertAdjacentHTML("afterbegin",pic(players[i][2].split(",")[0],"splash").replace("<img",'<img class="art"')));
+v.querySelectorAll(".champ[data-champ]").forEach(b=>b.insertAdjacentHTML("afterbegin",pic(b.dataset.champ)))};
+draw();
+</script>
+<style id="prep-home">
+#fx,#map,#snd,#lvl,#xp,header .bar{display:none!important}h1{animation:none}
+body{background:radial-gradient(70% 45% at 70% 0,#1d4ed833,transparent),#070b15}
+main{max-width:1200px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:0 18px;align-content:start}
+header{grid-column:1/-1;border-bottom:1px solid #c8aa6e55;padding-bottom:12px}
+nav{grid-column:1;grid-row:2/span 2;flex-direction:column;align-self:start;border:0;position:sticky;top:12px}
+nav button{justify-content:flex-start;border:0;border-left:3px solid transparent;padding:12px}
+nav button[aria-current=true]{border-color:var(--gold);background:linear-gradient(90deg,#c8aa6e40,transparent)}
+#view,footer{grid-column:2;min-width:0}
+.card{background:#0e1628ee;border-color:#2a3a5c}
+.hero{height:260px}.hero h2{font-size:46px;font-style:italic}
+.dash{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px}
+.road{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:14px}
+.road b{display:grid;place-items:center;width:28px;height:28px;margin:8px auto;border:2px solid var(--line);border-radius:50%}
+.road .y b{background:var(--gold);border-color:var(--gold);color:#090d18}
+.mods{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mod{height:170px;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:end;background-size:cover;background-position:50% 20%;font:700 24px 'Barlow Condensed',sans-serif}
+.mod span{font:14px Barlow,sans-serif}
+@media(max-width:760px){main{display:block}nav{flex-direction:row;position:static}.dash,.mods{grid-template-columns:1fr}}
+</style>
+<script>
+const splash=c=>`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${c}_0.jpg`;
+const old={...tabs};for(const k in tabs)delete tabs[k];
+Object.assign(tabs,{Home:"M3 11l9-8 9 8M5 10v10h14V10"},old);
+views.Home=()=>{const steps=[["Name opponent",!!s.m.opp,"Match"],["Predict",s.g.length>0||s.hist.length>0,"Plan"],["Draft five",lanes.every(l=>s.m.picks[l]),"Match"],["Review guesses",s.hist.length>0,"Learn"],["Log result",s.matches.length>0,"Match"]];
+const n=steps.filter(x=>x[1]).length,w=s.matches.filter(m=>m.won).length;
+return `<div class="hero">${pic("Ahri","splash")}<div><h2>Prep Loop</h2><span>Your League of Legends scouting, draft and coaching workspace.</span></div></div>
+<div class="dash"><div class="card"><h3>Match prep roadmap</h3><div class="road">${steps.map((x,i)=>`<div class="${x[1]?"y":""}"><b>${x[1]?"✓":i+1}</b>${x[0]}</div>`).join("")}</div></div>
+<div class="card"><h3>Prep progress</h3><div class="big">${n*20}%</div>${bar(n*20,"var(--blue)")}<p class="mute">${n} of 5 steps done</p></div>
+<div class="card"><h3>Next up</h3>${steps.filter(x=>!x[1]).map(x=>`<div class="row">${x[0]}<button data-tab="${x[2]}">Open</button></div>`).join("")||"<p>Preparation complete.</p>"}</div>
+<div class="card"><h3>Record</h3><div class="big">${w}-${s.matches.length-w}</div><p class="mute">Wins and losses you logged</p></div>
+<div class="mods">${[["Scout","Jinx","Scouting","Player and team tendencies"],["Plan","Yasuo","Draft planner","Picks, bans and predictions"],["Learn","Lux","Review","See which beliefs hold up"]].map(m=>`<button class="mod" data-tab="${m[0]}" style="background-image:linear-gradient(transparent,#070b15ee),url(${splash(m[1])})">${m[2]}<span>${m[3]}</span></button>`).join("")}</div></div>`};
+tab="Home";draw();
+</script>
+<style id="prep-war">
+body{background:linear-gradient(#070b15e8,#070b15f5),url(https://ddragon.leagueoflegends.com/cdn/6.8.1/img/map/map11.png) center/cover fixed}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.pickrow{display:flex;align-items:center;gap:10px;margin:8px 0}.pickrow span:nth-child(2){width:64px}.pickrow select{flex:1;min-width:0}
+.bans{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.bans select{min-width:0;padding:4px;border-color:var(--red)}
+.chart{display:flex;align-items:center;gap:6px;height:120px}.chart i{flex:1;max-width:40px;border-radius:3px}
+</style>
+<script>
+s.d=s.d||{ours:{},theirs:{},ob:{},tb:{}};s.rev=s.rev||[];
+Object.assign(tabs,{Draft:"M4 4h6v16H4zM14 4h6v16h-6z",Analytics:"M4 19h16M6 15l4-5 4 3 5-8"});
+const slot=(g,k,lane)=>{const cur=(g=="ours"?s.m.picks:s.d[g])[k]||"",taken=[...Object.values(s.m.picks),...["theirs","ob","tb"].flatMap(x=>Object.values(s.d[x]))];
+return `<select data-slot="${g}|${k}" aria-label="${g} ${k}"><option value="">${lane?"Pick":"Ban"}</option>${Object.keys(db).filter(c=>c==cur||(free(c)&&!taken.includes(c)&&(!lane||db[c][0]==lane))).map(c=>`<option ${c==cur?"selected":""}>${c}</option>`).join("")}</select>`};
+const side=(g,b,title,cls)=>`<div class="card ${cls}"><h3>${title}</h3><div class="bans">${[0,1,2,3,4].map(i=>slot(b,i)).join("")}</div>${lanes.map(l=>{const c=(g=="ours"?s.m.picks:s.d[g])[l];return `<div class="pickrow">${c?hex(c):'<span class="hex">?</span>'}<span>${l}</span>${slot(g,l,l)}</div>`}).join("")}</div>`;
+function plan(){const ours=lanes.map(l=>s.m.picks[l]).filter(c=>db[c]);if(ours.length<5)return `<div class="empty">Pick your five champions to get a game plan.</div>`;
+const av=i=>ours.reduce((a,c)=>a+db[c][i],0)/5,low=[1,2,3,4,5].sort((a,b)=>av(a)-av(b))[0],late=av(5)>=7,go=av(1)>=7;
+const lane=lanes.map(l=>{const a=db[s.m.picks[l]],b=db[s.d.theirs[l]];if(!b)return `${l}: enemy pick unknown`;const x=a.slice(1,6).reduce((n,v)=>n+v,0)-b.slice(1,6).reduce((n,v)=>n+v,0);return `${l}: ${x>2?"press the lead":x<-2?"play safe, ask for help":"even, trade with care"}`});
+return `<div class="grid">${[["Early game",late?"Give up risky fights and farm safely.":"Fight early and take the first dragon."],["Mid game",go?"Group and force fights around objectives.":"Set vision first and punish mistakes."],["Late game",late?"You scale well. Fight at Baron and Elder.":"Close the game before they out-scale you."],["Teamfights",go?"Start the fight, then follow onto one target.":"Protect your carries and fight back."],["Main risk","Lowest rating: "+stats[low-1].toLowerCase()+"."],["Lanes",lane.join("<br>")]].map(x=>`<div class="card"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join("")}</div>`}
+views.Draft=()=>`<h2>Draft board</h2><div class="teams">${side("ours","ob","Your team","ours")}${side("theirs","tb","Opponent","enemy")}</div><h2>Game plan</h2><p class="mute">Rule-based advice from sample champion ratings, not AI.</p>${plan()}`;
+const misses=["Late to objectives","Poor vision","Bad teamfight start","Lost lane control","Did not follow draft plan"],fix={"Late to objectives":"Call each objective 60 seconds early.","Poor vision":"Assign ward spots before every objective.","Bad teamfight start":"Name one shot-caller for engages.","Lost lane control":"Plan jungle cover for the weak lane.","Did not follow draft plan":"Repeat the win condition before the game."};
+const bars=a=>`<div class="chart">${a.map(v=>`<i title="${v}" style="height:${Math.max(4,Math.min(100,Math.abs(v)*10))}%;background:${v<0?"var(--red)":"var(--blue)"}"></i>`).join("")}</div>`;
+views.Analytics=()=>{const r=s.rev,w=r.filter(x=>x.won).length,champs={},m={};r.forEach(x=>{x.picks.forEach(c=>{const o=champs[c]=champs[c]||[0,0];o[0]+=x.won;o[1]++});x.miss.forEach(k=>m[k]=(m[k]||0)+1)});
+return `<h2>Post-match review</h2><div class="card"><div class="form"><select id="res"><option>Win</option><option>Loss</option></select>${[["gold","Gold difference at 15 (thousands)"],["drag","Dragons taken"],["baron","Barons taken"]].map(f=>`<label>${f[1]} <input id="${f[0]}" type="number" step="${f[0]=="gold"?0.1:1}" value="0"></label>`).join("")}</div>${misses.map(k=>`<label class="row" style="justify-content:flex-start"><input type="checkbox" data-miss="${k}">${k}</label>`).join("")}<textarea id="went" placeholder="Planned vs what really happened"></textarea><button class="go" data-save>Save review</button></div>
+<h2>Performance</h2>${r.length?`<div class="grid"><div class="card"><h3>Win rate</h3><div class="big">${Math.round(100*w/r.length)}%</div><p>${w} wins, ${r.length-w} losses</p></div><div class="card"><h3>Gold at 15, oldest to newest</h3>${bars(r.map(x=>x.gold))}</div><div class="card"><h3>Objectives per match</h3><p>Dragons ${(r.reduce((a,x)=>a+x.drag,0)/r.length).toFixed(1)}, Barons ${(r.reduce((a,x)=>a+x.baron,0)/r.length).toFixed(1)}</p></div><div class="card"><h3>Champion win rates</h3>${Object.entries(champs).map(([c,[a,n]])=>`<div class="row">${c} <span>${Math.round(100*a/n)}% of ${n}</span></div>${bar(100*a/n)}`).join("")||"Draft champions before saving."}</div><div class="card"><h3>Repeat mistakes</h3>${Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<p><b>${k}</b> (${n})<br>${fix[k]}</p>`).join("")||"None recorded."}</div></div><h2>Saved reviews</h2>${r.slice().reverse().map(x=>`<details class="card"><summary>${x.won?"Win":"Loss"} vs ${esc(x.opp||"Opponent")}</summary><p>${esc(x.note||"No notes")}</p></details>`).join("")}`:empty("Save your first review to see charts.")}`};
+document.addEventListener("change",e=>{const v=e.target.dataset.slot;if(!v)return;const [g,k]=v.split("|");(g=="ours"?s.m.picks:s.d[g])[k]=e.target.value;save();draw()});
+document.addEventListener("click",e=>{if(!e.target.closest("[data-save]"))return;const won=$("res").value=="Win",note=$("went").value;
+s.rev.push({won,opp:s.m.opp,note,gold:+$("gold").value,drag:+$("drag").value,baron:+$("baron").value,picks:Object.values(s.m.picks).filter(Boolean),miss:[...document.querySelectorAll("[data-miss]:checked")].map(x=>x.dataset.miss)});
+s.matches.unshift({won,opp:s.m.opp,text:report()+"\nREVIEW: "+note});save();draw();toast("Review saved")});
+draw();
+</script>
+<style id="prep-logo">
+#logo svg{width:104px;height:60px;filter:drop-shadow(0 0 10px #7c5cffaa)}#load svg{width:260px;height:150px}
+</style>
+<script>
+const loop=id=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 60" fill="none" stroke-linecap="round" role="img" aria-label="Prep Loop logo"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="96" y2="0"><stop stop-color="#2f7bff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff4d6d"/></linearGradient></defs><g stroke="url(#${id})"><path stroke-width="9" d="M52 30C40 12 10 8 10 30S40 48 52 30S94 8 94 30S64 48 52 30Z"/><path stroke-width="2.5" d="M14 17Q22 6 38 12M8 40Q14 52 30 50M66 12Q84 4 92 16M74 50Q90 52 97 38"/></g></svg>`;
+$("logo").innerHTML=loop("lp1");
+const boot=document.querySelector("#load svg");if(boot)boot.outerHTML=loop("lp2");
+const icon2=document.createElement("link");icon2.rel="icon";icon2.href="data:image/svg+xml,"+encodeURIComponent(loop("lp3"));document.head.append(icon2);
+</script>
+<style id="prep-flame">
+#logo svg{width:170px;height:100px;filter:drop-shadow(0 0 6px #6d5cffcc) drop-shadow(0 0 16px #6d5cff66)}
+#load svg{width:320px;height:190px;filter:drop-shadow(0 0 18px #7c5cff)}
+h1{font-style:italic;font-size:52px!important;background:linear-gradient(#fff 45%,#9fb0d8);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+<script>
+const flame=id=>{const at=t=>{const d=1+Math.sin(t)**2;return[100+78*Math.cos(t)/d,55+96*Math.sin(t)*Math.cos(t)/d]},f=n=>n.toFixed(1);
+const geo=t=>{const p=at(t),q=at(t+.01),l=Math.hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/l,(q[1]-p[1])/l];let n=[-u[1],u[0]];if(n[0]*(p[0]-(p[0]<100?58:142))+n[1]*(p[1]-55)<0)n=[u[1],-u[0]];return{p,u,n,w:2+5*Math.abs(Math.cos(t))}};
+const T=Array.from({length:121},(_,i)=>i*Math.PI/60),edge=k=>T.map(t=>{const g=geo(t);return f(g.p[0]+g.n[0]*g.w*k)+" "+f(g.p[1]+g.n[1]*g.w*k)});
+let feathers="";T.forEach((t,i)=>{if(i%4||Math.abs(Math.cos(t))<.4)return;const g=geo(t),len=8+(i*7%13),pt=(a,b)=>f(g.p[0]+g.n[0]*a+g.u[0]*b)+" "+f(g.p[1]+g.n[1]*a+g.u[1]*b);
+feathers+=`<path d="M${pt(2,-6)}Q${pt(g.w+len*.6,-4)} ${pt(g.w+len,-17)}Q${pt(g.w+2,-5)} ${pt(2,6)}Z"/>`});
+const line=k=>"M"+edge(k).join("L");
+return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 110" role="img" aria-label="Prep Loop logo"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="180" y2="0"><stop stop-color="#1fb6ff"/><stop offset=".3" stop-color="#2f5bff"/><stop offset=".52" stop-color="#8b5cf6"/><stop offset=".75" stop-color="#e0489a"/><stop offset="1" stop-color="#ff5a4d"/></linearGradient></defs><g fill="url(#${id})">${feathers}<path d="${line(1)}L${edge(-1).reverse().join("L")}Z"/></g><g fill="none" stroke="#fff" stroke-linecap="round"><path d="${line(.35)}" stroke-width=".9" opacity=".75" stroke-dasharray="34 12"/><path d="${line(-.5)}" stroke-width=".6" opacity=".45" stroke-dasharray="18 9"/></g></svg>`};
+$("logo").innerHTML=flame("fl1");
+const intro=document.querySelector("#load svg");if(intro)intro.outerHTML=flame("fl2");
+document.querySelectorAll("link[rel=icon]").forEach(l=>l.remove());
+const tabIcon=document.createElement("link");tabIcon.rel="icon";tabIcon.href="data:image/svg+xml,"+encodeURIComponent(flame("fl3"));document.head.append(tabIcon);
+</script>
+<style id="prep-img">
+#logo img{width:170px;display:block;mix-blend-mode:screen}#load svg,#load img{width:300px;height:auto;mix-blend-mode:screen}
+</style>
+<script>
+$("logo").innerHTML='<img src="logo.png" alt="Prep Loop logo">';
+const art=document.querySelector("#load svg");if(art)art.outerHTML='<img src="logo.png" alt="">';
+document.querySelectorAll("link[rel=icon]").forEach(l=>l.href="logo.png");
+</script>
+<style id="prep-sky">
+body{background:#050814!important}
+#sky,#sky *,#dust{position:fixed;pointer-events:none}#sky,#dust{inset:0}#sky{z-index:-1;overflow:hidden}#dust{z-index:25}
+#sky .art2{inset:-6%;background:center/cover;opacity:0;transition:opacity 1.4s;filter:brightness(.42) saturate(1.15)}#sky .art2.on{opacity:1}
+#sky .fog{width:80vw;height:60vh;border-radius:50%;filter:blur(60px);opacity:.3;background:#1d4ed8;left:-20vw;bottom:-20vh;animation:drift 26s ease-in-out infinite alternate}
+#sky .fog+.fog{background:#7c3aed;left:50vw;bottom:auto;top:-25vh;animation-duration:34s}
+#sky .rays{inset:-30% 0 0;background:repeating-linear-gradient(105deg,transparent 0 9vw,#7dd3fc12 11vw,transparent 14vw);filter:blur(12px);animation:drift 18s ease-in-out infinite alternate}
+#sky svg{width:90vmin;height:90vmin;right:-30vmin;top:8vh;opacity:.16;animation:turn 120s linear infinite}
+#sky .shade{inset:0;background:radial-gradient(ellipse at 50% 30%,transparent 35%,#030510e6)}
+@keyframes drift{to{transform:translate(12vw,-5vh) scale(1.15)}}@keyframes turn{to{transform:rotate(360deg)}}
+.card,header .chip{background:#0b1224a6!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#view{animation:enter .5s ease-out}@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+h1{padding-right:.2em}
+#logo img,#load img{mix-blend-mode:screen;filter:brightness(.85) contrast(1.5);-webkit-mask-image:radial-gradient(ellipse farthest-side,#000 90%,transparent);mask-image:radial-gradient(ellipse farthest-side,#000 90%,transparent)}
+@media(prefers-reduced-motion:reduce){#dust{display:none}#sky *{animation:none!important}}
+@media print{#sky,#dust{display:none}}
+</style>
+<script>
+(()=>{const ring=[46,38,22].map(r=>`<circle cx="50" cy="50" r="${r}"/>`).join("");
+document.body.insertAdjacentHTML("afterbegin",`<div id="sky"><div class="art2"></div><div class="art2"></div><div class="fog"></div><div class="fog"></div><div class="rays"></div><svg viewBox="0 0 100 100" fill="none" stroke="#c8aa6e" stroke-width=".3">${ring}<path d="M50 4L90 73H10ZM50 96L10 27H90Z"/><circle cx="50" cy="50" r="42" stroke-width="3" stroke-dasharray="1 5"/></svg><div class="shade"></div></div><canvas id="dust" aria-hidden="true"></canvas>`);
+const scene={Home:"Ivern",Scout:"Kindred",Plan:"Azir",Play:"LeeSin",Learn:"Soraka",Match:"Ornn",Draft:"Ryze",Analytics:"Orianna"};
+const layers=[...document.querySelectorAll("#sky .art2")];let face=0,shown="",own="";
+const paint=()=>{const u=own||`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${scene[tab]||"Ivern"}_0.jpg`;if(u==shown)return;shown=u;face^=1;layers[face].style.backgroundImage=`url(${u})`;layers.forEach((l,i)=>l.classList.toggle("on",i==face))};
+const test=new Image();test.onload=()=>{own="rift.jpg";paint()};test.src="rift.jpg";
+const prior=draw;draw=function(){prior();paint()};paint();
+const c=$("dust"),x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let W,H,mx=-999,my=-999,trail=[];const fit=()=>{W=c.width=innerWidth;H=c.height=innerHeight};fit();addEventListener("resize",fit);
+const motes=Array.from({length:innerWidth<700?30:80},(_,i)=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.4,v:Math.random()*.35+.1,c:["#7dd3fc","#a78bfa","#e9d18f"][i%3]}));
+addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;if(e.pointerType=="mouse"){trail.push({x:mx,y:my,l:1});if(trail.length>24)trail.shift()}});
+let px=0,py=0;function tick(t){x.clearRect(0,0,W,H);
+for(const m of motes){m.y-=m.v;m.x+=Math.sin(t/1400+m.r*5)*.2;const dx=m.x-mx,dy=m.y-my,d=Math.hypot(dx,dy);if(d<110&&d){m.x+=dx/d*1.6;m.y+=dy/d*1.6}if(m.y<-5){m.y=H+5;m.x=Math.random()*W}x.globalAlpha=.65;x.fillStyle=m.c;x.beginPath();x.arc(m.x,m.y,m.r,0,7);x.fill()}
+for(const q of trail){q.l-=.045;if(q.l>0){x.globalAlpha=q.l*.45;x.fillStyle=q.x%2<1?"#60a5fa":"#a78bfa";x.beginPath();x.arc(q.x,q.y,5*q.l,0,7);x.fill()}}trail=trail.filter(q=>q.l>0);
+if(mx>-999){px+=((mx/W-.5)*-24-px)*.04;py+=((my/H-.5)*-16-py)*.04}
+const s=Math.min(scrollY/2000,.08);layers.forEach(l=>l.style.transform=`translate(${px}px,${py-scrollY*.02}px) scale(${1+s})`);
+$("sky").style.filter=`hue-rotate(${Math.min(scrollY/25,30)}deg)`;requestAnimationFrame(tick)}
+if(!still)requestAnimationFrame(tick)})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style id="prep-command">
+main{max-width:1280px}header{padding:8px 0 16px}#load{display:none}
+#logo img{width:clamp(96px,14vw,160px)!important;height:auto;mix-blend-mode:normal!important;filter:drop-shadow(0 0 10px #7c5cff99)!important;-webkit-mask-image:none!important;mask-image:none!important}
+h1,.cmd h2{font-family:Cinzel,serif!important;font-style:normal}h1{font-size:clamp(30px,4vw,46px)!important}
+.cmd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:8px}.cmd .card{margin:0}.wide3{grid-column:1/-1}
+.stage{position:relative;height:340px;border:1px solid #c8aa6e88;border-radius:14px;overflow:hidden}
+.stage img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.stage>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:32px;background:linear-gradient(90deg,#050814f2 25%,#05081400 75%)}
+.stage h2{margin:0;font-size:clamp(28px,4vw,48px);color:#f3e2b3;max-width:11em;line-height:1.1}.stage p{margin:0;max-width:30em}.stage .form{margin:0}
+.road{position:relative}.road:before{content:"";position:absolute;left:10%;right:10%;top:22px;height:2px;background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899)}.road b{position:relative;background:#0b1224}
+.tilt{transition:transform .15s,box-shadow .2s,opacity .6s}.tilt:hover{box-shadow:0 14px 34px #000a,0 0 22px var(--glow,#3b82f666)}
+.mod{height:210px;border:1px solid #2a3a5c;border-radius:14px}
+#intro{position:fixed;inset:0;z-index:50;background:radial-gradient(circle,#111a3d,#03050d 70%);display:grid;place-content:center;justify-items:center;gap:14px;transition:opacity .6s,transform .6s}
+#intro.out{opacity:0;transform:scale(1.12);pointer-events:none}
+#intro .stack{display:grid;place-items:center;width:min(80vw,460px)}#intro .stack>*{grid-area:1/1;width:100%}
+#intro img{width:78%;animation:show 1.2s .5s both;filter:drop-shadow(0 0 22px #7c5cff)}
+#intro path{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:22 78;animation:flow 1.4s linear infinite}
+#intro h2{font:900 40px Cinzel,serif;letter-spacing:.18em;margin:0;animation:show .8s .9s both}
+#intro .load{width:240px;height:4px;background:#1b2440}#intro .load i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#ec4899);animation:fill 2s ease-in-out both}
+#intro s{position:absolute;width:4px;height:4px;border-radius:50%;background:#9cc9ff;box-shadow:0 0 10px 2px #8b5cf6;animation:rise 2s ease-out both}
+@keyframes show{from{opacity:0;transform:scale(.85);filter:blur(12px)}}@keyframes flow{to{stroke-dashoffset:-100}}@keyframes fill{from{width:0}}@keyframes rise{from{transform:translateY(80px)}to{transform:translateY(-120px);opacity:0}}
+@media(max-width:760px){.cmd{grid-template-columns:1fr}.stage{height:300px}.road{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}
+</style>
+<script>
+(()=>{$("logo").innerHTML='<img src="logo-clear.png" alt="Prep Loop logo">';
+views.Home=()=>{const st=[["Opponent",!!s.m.opp,"Match"],["Predict",s.g.length>0||s.hist.length>0,"Plan"],["Draft",lanes.every(l=>s.m.picks[l]),"Draft"],["Review",s.hist.length>0,"Learn"],["Result",s.matches.length>0,"Analytics"]];
+const n=st.filter(x=>x[1]).length,next=st.find(x=>!x[1]),w=s.matches.filter(m=>m.won).length,go=tabs.Draft?"Draft":"Match";
+return `<div class="cmd"><div class="stage wide3">${pic("Ahri","splash")}<div><h2>Win the draft before it starts</h2><p>Scout your opponent, plan the picks and check which calls held up.</p><div class="form"><button class="go" data-tab="Match">Prepare a match</button><button data-tab="Scout">Scout opponent</button></div></div></div>
+<div class="card wide3"><h3>Match roadmap</h3><div class="road">${st.map((x,i)=>`<div class="${x[1]?"y":""}"><b>${x[1]?"✓":i+1}</b>${x[0]}</div>`).join("")}</div></div>
+<div class="card tilt"><h3>Prep progress</h3><div class="big">${n*20}%</div>${bar(n*20,"var(--blue)")}<p class="mute">${n} of 5 steps done</p></div>
+<div class="card tilt" style="--glow:#8b5cf688"><h3>Next step</h3><div class="big">${next?next[0]:"Ready"}</div><p><button data-tab="${next?(next[2]=="Draft"?go:next[2]):"Play"}">${next?"Continue":"Open match-day plan"}</button></p></div>
+<div class="card tilt" style="--glow:#ec489977"><h3>Record</h3><div class="big">${w}-${s.matches.length-w}</div><p class="mute">Wins and losses you logged</p></div>
+${[["Scout","Jinx","Scouting","Player and team tendencies","#3b82f6"],["Plan","Yasuo","Draft planner","Picks, bans and predictions","#8b5cf6"],["Learn","Lux","Review","See which beliefs hold up","#ec4899"]].map(m=>`<button class="mod tilt" data-tab="${m[0]}" style="--glow:${m[4]};background-image:linear-gradient(transparent 30%,#050814f5),url(${splash(m[1])})">${m[2]}<span>${m[3]}</span></button>`).join("")}</div>`};
+document.addEventListener("pointermove",e=>{if(e.pointerType!="mouse")return;document.querySelectorAll(".tilt").forEach(c=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=c.matches(":hover")?`perspective(700px) rotateY(${x*8}deg) rotateX(${-y*8}deg)`:""})});
+let seen=false;try{seen=sessionStorage.getItem("intro");sessionStorage.setItem("intro","1")}catch(e){}
+if(!seen){const d="M100 50C80 15 15 10 15 50S80 85 100 50S185 10 185 50S120 85 100 50";
+document.body.insertAdjacentHTML("beforeend",`<div id="intro"><div class="stack"><svg viewBox="0 0 200 100"><path d="${d}" pathLength="100" stroke="#38bdf8"/><path d="${d}" pathLength="100" stroke="#ec4899" style="animation-delay:-.7s"/></svg><img src="logo-clear.png" alt=""></div><h2>PREP LOOP</h2><div class="load"><i></i></div>${Array.from({length:36},()=>`<s style="left:${Math.random()*100}%;top:${20+Math.random()*75}%;animation-delay:${Math.random()*.6}s"></s>`).join("")}</div>`);
+const el=$("intro"),end=()=>{el.classList.add("out");setTimeout(()=>el.remove(),700)};el.onclick=end;setTimeout(end,2200)}
+draw()})();
+</script>
+<style id="prep-flow">
+nav{grid-row:2/span 3}#stepbar{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:12px;border:1px solid #c8aa6e88;border-radius:10px;background:#0b1224cc}
+#stepbar span{flex:1;min-width:200px}
+</style>
+<script>
+(()=>{const names=["Opponent","Predict","Draft","Review","Result"];
+const where=["Match","Plan",tabs.Draft?"Draft":"Match","Learn",tabs.Analytics?"Analytics":"Match"];
+const need=["Type the opponent’s name","Save at least one prediction","Pick all five champions","Mark what happened, then end the match","Save a win or loss"];
+const fresh=()=>({done:0,hist:s.hist.length,matches:s.matches.length});
+if(!s.m.flow){s.m.flow=fresh();save()}
+const ready=i=>[!!s.m.opp.trim(),s.g.length>0,lanes.every(l=>s.m.picks[l]),s.hist.length>s.m.flow.hist,s.matches.length>s.m.flow.matches][i];
+$("view").insertAdjacentHTML("beforebegin",`<div id="stepbar"><span></span><button class="go" id="cont">Continue</button><button id="mark">Save step</button><button id="reset">New match</button></div>`);
+function ui(){const n=s.m.flow.done,end=n==5;
+document.querySelector("#stepbar span").textContent=end?"Preparation complete. Start a new match when ready.":`Step ${n+1} of 5, ${names[n]}: ${ready(n)?"ready to save":need[n]}`;
+$("cont").hidden=$("mark").hidden=end;if(!end){$("cont").dataset.tab=where[n];$("cont").textContent="Continue to "+names[n];$("mark").textContent="Save "+names[n]}
+const v=$("view"),road=v.querySelector(".cmd .road");if(!road)return;
+road.innerHTML=names.map((x,i)=>`<div class="${i<n?"y":""}"><b>${i<n?"✓":i+1}</b>${x}</div>`).join("");
+const card=v.querySelectorAll(".cmd .card.tilt");
+card[0].innerHTML=`<h3>Prep progress</h3><div class="big">${n*20}%</div>${bar(n*20,"var(--blue)")}<p class="mute">${n} of 5 steps saved</p>`;
+card[1].innerHTML=`<h3>Next step</h3><div class="big">${end?"Done":names[n]}</div><p class="mute">${end?"All steps saved.":need[n]}</p>`;
+const go=v.querySelector(".stage .go");go.dataset.tab=end?"Home":where[n];go.textContent=end?"Preparation complete":"Continue: "+names[n]}
+const prev=draw;draw=function(){prev();ui()};
+$("mark").onclick=()=>{const n=s.m.flow.done;if(!ready(n)){toast(need[n]);return}s.m.flow.done=n+1;save();draw();toast(names[n]+" saved")};
+$("reset").onclick=()=>{if(!confirm("Start a new match? Saved reports and results are kept."))return;
+s.archive=s.archive||[];s.archive.push(JSON.parse(JSON.stringify({m:s.m,g:s.g,d:s.d||null,ans:s.ans,notes:s.notes})));
+s.m={team:s.m.team,opp:"",picks:{},flow:fresh()};Object.assign(s,{g:[],ans:{},notes:"",chk:[],a:{bans:[],picks:[]}});if(s.d)s.d={ours:{},theirs:{},ob:{},tb:{}};
+tab="Home";save();draw()};
+addEventListener("input",ui);draw()})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<style id="prep-auth">
+header .chip{margin-left:auto}header>div[style]{display:none}dialog{background:#0b1224;color:var(--ink);border:1px solid #c8aa6e;border-radius:14px;width:min(92vw,340px)}dialog::backdrop{background:#000b}dialog input{width:100%;margin:6px 0}
+.mk{width:72px;height:72px;filter:drop-shadow(0 0 10px #38a8ff66)}#intro .stack .mk{width:40%;height:auto;animation:show 1.2s both}
+h1{background:none!important;color:#f4efe2!important;letter-spacing:.14em}
+</style>
+<script>
+(()=>{const mark=`<svg xmlns="http://www.w3.org/2000/svg" class="mk" viewBox="0 0 100 100" role="img" aria-label="Prep Loop"><g fill="none" stroke-width="5"><path stroke="#38a8ff" d="M44 6L9 26.500V73.500L44 94"/><path stroke="#ff4f8b" d="M56 6L91 26.500V73.500L56 94"/><path stroke="#c8aa6e" stroke-width="1.500" d="M50 14L82 32V68L50 86L18 68V32Z"/></g><path fill="#f4efe2" fill-rule="evenodd" d="M30 27H59L69 37V47L59 57H43V73H30ZM43 38H54L57 41V43L54 46H43Z"/><path fill="#c8aa6e" d="M47 61H57V69H73L68 78H47Z"/></svg>`;
+const brand=()=>{$("logo").innerHTML=mark;const st=document.querySelector("#intro .stack");if(st)st.innerHTML=mark;document.querySelectorAll("link[rel=icon]").forEach(l=>l.remove());const l=document.createElement("link");l.rel="icon";l.href="data:image/svg+xml,"+encodeURIComponent(mark);document.head.append(l)};brand();
+document.querySelector("header").insertAdjacentHTML("beforeend",`<button id="mute"></button><button id="acct">Sign in</button>`);
+let au;const tone=(f,d=.09,type="sine",v=.12,end=f,at=0)=>{if(!s.sound)return;au=au||new AudioContext();au.resume();const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(au.destination);o.start(t);o.stop(t+d)};
+const chord=()=>[523,659,784].forEach((f,i)=>tone(f,.25,"sine",.1,f,i*.08));
+sound=!!s.sound;beep=f=>tone(f);
+const label=()=>{$("mute").textContent=s.sound?"Sound on":"Sound off";$("mute").setAttribute("aria-pressed",!!s.sound)};label();
+$("mute").onclick=()=>{s.sound=sound=!s.sound;save();label();if(s.sound)chord();else if(au){au.close();au=null}};
+document.addEventListener("change",e=>{const k=e.target.dataset.slot||"";if(!k||!e.target.value)return;const ban=k[1]=="b";tone(ban?220:130,.7,"sawtooth",.12,ban?55:520);tone(ban?110:780,.4,"triangle",.1,ban?80:780,.15)});
+document.addEventListener("click",e=>{if(e.target.closest(".flip"))tone(300,.2,"triangle",.1,700)});
+new MutationObserver(()=>{if(/saved/i.test($("toast").textContent))chord()}).observe($("toast"),{childList:true});
+document.body.insertAdjacentHTML("beforeend",`<dialog id="login">${mark}<h3>Your Prep Loop account</h3><input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password, 8 characters or more" autocomplete="current-password"><p id="am" role="status"></p><button class="go" id="in">Sign in</button> <button id="up">Create account</button> <button id="x">Close</button></dialog>`);
+const cfg=window.PREP_CONFIG||{},db2=cfg.url&&cfg.key&&window.supabase?supabase.createClient(cfg.url,cfg.key):null;
+let user=null,users=[],rows=[],sent="",busy=false;const say=t=>$("am").textContent=t;
+$("acct").onclick=async()=>{if(!user){$("login").showModal();if(!db2)say("Accounts aren’t set up yet.");return}if(!confirm("Sign out? Your data stays in your account."))return;if(!await push()){toast("Couldn’t save, still signed in");return}await db2.auth.signOut();["prep","prep-at","prep-owner"].forEach(k=>localStorage.removeItem(k));location.reload()};
+$("x").onclick=()=>$("login").close();
+const auth=async create=>{if(!db2)return;const c={email:$("em").value.trim(),password:$("pw").value};if(c.password.length<8){say("Use at least 8 characters.");return}const{data,error}=await db2.auth[create?"signUp":"signInWithPassword"](c);$("pw").value="";if(error){say(error.message);return}if(!data.session){say("Check your email to confirm, then sign in.");return}$("login").close();start()};
+$("in").onclick=()=>auth(false);$("up").onclick=()=>auth(true);
+async function push(){const now=localStorage.getItem("prep");if(!user||!now||now==sent)return true;if(busy)return false;busy=true;const{data,error}=await db2.from("prep").upsert({user_id:user.id,data:JSON.parse(now),updated_at:new Date().toISOString()}).select().single();busy=false;if(error)return false;sent=now;localStorage.setItem("prep-at",data.updated_at);return true}
+async function start(){const{data:{session}}=await db2.auth.getSession();if(!session)return;const u=session.user;
+const me=await db2.from("profiles").select().eq("id",u.id).single(),row=await db2.from("prep").select().eq("user_id",u.id).maybeSingle();
+if(me.error||row.error){toast("Couldn’t reach your account");return}if(me.data.blocked){toast("This account is blocked");await db2.auth.signOut();return}
+const owner=localStorage.getItem("prep-owner"),local=localStorage.getItem("prep");localStorage.setItem("prep-owner",u.id);
+if(row.data&&(owner!=u.id||row.data.updated_at!=localStorage.getItem("prep-at"))){if(local)localStorage.setItem("prep-backup",local);localStorage.setItem("prep",JSON.stringify(row.data.data));localStorage.setItem("prep-at",row.data.updated_at);location.reload();return}
+if(!row.data&&owner&&owner!=u.id){localStorage.removeItem("prep");location.reload();return}
+user=u;save();await push();setInterval(push,3000);$("acct").textContent="Sign out";
+if(me.data.is_admin){tabs.Admin="M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z";await load();draw()}}
+async function load(){users=(await db2.from("profiles").select().order("email")).data||[];rows=(await db2.from("prep").select()).data||[]}
+views.Admin=()=>`<div class="row">${mark}<h2>Admin dashboard</h2></div>`+users.map(x=>{const d=rows.find(r=>r.user_id==x.id)?.data||{},ms=d.matches||[],picks=Object.values(d.m?.picks||{}).join(", ");return `<details class="card"><summary>${esc(x.email)}${x.is_admin?", admin":""}${x.blocked?", blocked":""}: ${ms.length} matches</summary><p>Current draft: ${esc(picks||"none")}</p>${ms.map(m=>`<p style="white-space:pre-wrap">${esc(m.text||"")}</p>`).join("")}${x.id==user?.id?"":`<button data-adm="block" data-id="${x.id}">${x.blocked?"Unblock":"Block"}</button> <button data-adm="wipe" data-id="${x.id}">Delete saved data</button>`}</details>`}).join("");
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-adm]");if(!b)return;const id=b.dataset.id;let r;
+if(b.dataset.adm=="block")r=await db2.from("profiles").update({blocked:!users.find(x=>x.id==id).blocked}).eq("id",id);else{if(!confirm("Delete this user’s saved data? This cannot be undone."))return;r=await db2.from("prep").delete().eq("user_id",id)}
+toast(r.error?"Action failed":"Change saved");await load();draw()});
+draw();if(db2)start()})();
 </script>
 </body></html>
