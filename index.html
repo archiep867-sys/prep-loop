@@ -49,7 +49,7 @@ const icon=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${
 const tabs={Scout:"M10 4a6 6 0 1 0 0 12a6 6 0 0 0 0-12M15 15l6 6",Plan:"M4 4h7v16H4zM13 4h7v16h-7z",Play:"M7 4l13 8-13 8z",Learn:"M4 20V11M12 20V4M20 20v-6",Match:"M12 3l9 9-9 9-9-9z"};
 const roles={Top:"M4 20V4h16M9 9h4",Jungle:"M12 21C5 16 5 9 5 3c5 4 7 8 7 18c0-10 2-14 7-18c0 6 0 13-7 18",Mid:"M4 20L20 4M4 14v6h6M14 4h6v6",ADC:"M4 20L18 6M10 5h9v9",Support:"M12 3l8 4v6l-8 8-8-8V7zM12 8v8M8 12h8",Flex:"M12 4v16M4 12h16"};
 const roleOf={Azir:"Mid",Vi:"Jungle",Rumble:"Top",Kalista:"ADC",Orianna:"Mid","Jarvan IV":"Jungle",Renekton:"Top",Ashe:"ADC"};
-$("logo").innerHTML=`<svg width="54" height="58" viewBox="0 0 60 66" fill="none" role="img" aria-label="Prep Loop logo"><path d="M30 3l26 9v22c0 14-12 24-26 29C16 58 4 48 4 34V12z" fill="#121B2B" stroke="#C8AA6E" stroke-width="3"/><path d="M17 31a13 13 0 0 1 23-7M43 33a13 13 0 0 1-23 7" stroke="#3B82F6" stroke-width="5"/><path d="M41 15v10H31M19 49V39h10" stroke="#C8AA6E" stroke-width="4"/></svg>`;
+$("logo").innerHTML=`<svg class="mark" width="56" height="56" viewBox="0 0 64 64" fill="none" role="img" aria-label="Prep Loop logo"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22D3EE"/><stop offset=".5" stop-color="#8B5CF6"/><stop offset="1" stop-color="#F0ABFC"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="#0d1020" stroke="url(#lg1)" stroke-width="2"/><path class="trace" pathLength="100" d="M32 32C26 22 12 22 12 32s14 10 20 0 20-10 20 0-14 10-20 0" stroke="url(#lg1)" stroke-width="5" stroke-linecap="round"/><path d="M26 12l-6 5 6 5M38 12l6 5-6 5" stroke="#C8AA6E" stroke-width="3"/><path d="M27 51h10" stroke="#C8AA6E" stroke-width="3"/></svg>`;
 const hex=c=>`<span class="hex" aria-hidden="true">${c.slice(0,2)}</span>`;
 const word=g=>(g.t=="bans"?"They ban ":"They pick ")+g.c;
 const usual=g=>g.u??rate[g.t][g.c]??0;
@@ -121,7 +121,16 @@ button:hover{box-shadow:0 0 16px #3b82f699}.go:hover{box-shadow:0 0 18px #c8aa6e
 @media(prefers-reduced-motion:reduce){#fx,#load{display:none}.reveal{opacity:1;transform:none}}
 @media print{#fx,#map,#load{display:none}}
 </style>
-<div id="load"><i></i></div><canvas id="fx" aria-hidden="true"></canvas>
+<style>
+.mark{filter:drop-shadow(0 0 8px #8b5cf6aa)}
+#load{text-align:center;animation-delay:2.2s}
+#load .trace{stroke-dasharray:100;animation:trace 1.6s ease-in-out both}
+#load p{font:16px ui-monospace,Menlo,monospace;color:#22D3EE;width:21ch;margin:18px auto;overflow:hidden;white-space:nowrap;animation:type 1.6s steps(21) both}
+#load b{animation:blink .6s steps(1) infinite}
+@keyframes trace{from{stroke-dashoffset:100}}
+@keyframes type{from{width:0}}
+@keyframes blink{50%{opacity:0}}
+</style><div id="load"><div><svg class="mark" width="120" height="120" viewBox="0 0 64 64" fill="none" role="img" aria-label="Prep Loop logo"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#22D3EE"/><stop offset=".5" stop-color="#8B5CF6"/><stop offset="1" stop-color="#F0ABFC"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="#0d1020" stroke="url(#lg2)" stroke-width="2"/><path class="trace" pathLength="100" d="M32 32C26 22 12 22 12 32s14 10 20 0 20-10 20 0-14 10-20 0" stroke="url(#lg2)" stroke-width="5" stroke-linecap="round"/><path d="M26 12l-6 5 6 5M38 12l6 5-6 5" stroke="#C8AA6E" stroke-width="3"/><path d="M27 51h10" stroke="#C8AA6E" stroke-width="3"/></svg><p>&gt; loading draft_room<b>_</b></p></div></div><canvas id="fx" aria-hidden="true"></canvas>
 <svg id="map" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path stroke="#3B82F6" d="M8 92V12Q8 8 12 8H90"/><path stroke="#C8AA6E" d="M10 90L90 10"/><path stroke="#E05263" d="M10 92H88Q92 92 92 88V10"/><path stroke="#3B82F6" d="M20 20C45 35 55 65 80 80"/></svg>
 <script>
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,cv=$("fx"),cx=cv.getContext("2d");
