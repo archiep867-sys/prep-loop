@@ -26,3 +26,6 @@ Clone https://github.com/cloud9esports/stl-hackathon-2026-grid-starter next to t
     source .venv/bin/activate
     pip install -r requirements.txt
     python3 app.py
+
+## Live demo
+https://archiep867-sys.github.io/prep-loop/
