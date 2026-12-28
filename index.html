@@ -420,7 +420,7 @@ $("acct").onclick=async()=>{if(!user){$("login").showModal();if(!db2)say("Accoun
 $("x").onclick=()=>$("login").close();
 const auth=async create=>{if(!db2)return;const c={email:$("em").value.trim(),password:$("pw").value};if(c.password.length<8){say("Use at least 8 characters.");return}const{data,error}=await db2.auth[create?"signUp":"signInWithPassword"](c);$("pw").value="";if(error){say(error.message);return}if(!data.session){say("Check your email to confirm, then sign in.");return}$("login").close();start()};
 $("in").onclick=()=>auth(false);$("up").onclick=()=>auth(true);
-async function push(){const now=localStorage.getItem("prep");if(!user||!now||now==sent)return true;if(busy)return false;busy=true;const{data,error}=await db2.from("prep").upsert({user_id:user.id,data:JSON.parse(now),updated_at:new Date().toISOString()}).select().single();busy=false;if(error)return false;sent=now;localStorage.setItem("prep-at",data.updated_at);return true}
+async function push(){const now=localStorage.getItem("prep");if(!user||!now||now==sent)return true;if(busy)return false;busy=true;const{data,error}=await db2.from("prep").upsert({user_id:user.id,data:JSON.parse(now),updated_at:new Date().toISOString()}).select().single();busy=false;if(error){toast("Cloud save failed. Check your connection.");return false}sent=now;localStorage.setItem("prep-at",data.updated_at);return true}
 async function start(){const{data:{session}}=await db2.auth.getSession();if(!session)return;const u=session.user;
 const me=await db2.from("profiles").select().eq("id",u.id).single(),row=await db2.from("prep").select().eq("user_id",u.id).maybeSingle();
 if(me.error||row.error){toast("Couldn’t reach your account");return}if(me.data.blocked){toast("This account is blocked");await db2.auth.signOut();return}
@@ -435,5 +435,20 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-adm]
 if(b.dataset.adm=="block")r=await db2.from("profiles").update({blocked:!users.find(x=>x.id==id).blocked}).eq("id",id);else{if(!confirm("Delete this user’s saved data? This cannot be undone."))return;r=await db2.from("prep").delete().eq("user_id",id)}
 toast(r.error?"Action failed":"Change saved");await load();draw()});
 draw();if(db2)start()})();
+</script>
+<script id="prep-final">
+(()=>{s.plans=s.plans||[];s.oppNotes=s.oppNotes||{};
+const names=d=>lanes.map(l=>`${l}: ${esc(d.picks[l]||"none")}`).join(", ");
+const extra={
+Scout:()=>{const k=s.m.opp.trim();return `<div class="card"><h3>Opponent strategy notes</h3><textarea id="onote" placeholder="${k?"Habits, win conditions, weak lanes":"Name your opponent in Match first"}" ${k?"":"disabled"}>${esc(s.oppNotes[k]||"")}</textarea></div>`},
+Draft:()=>`<div class="card"><h3>Side and scenarios</h3><div class="form"><label>Your side <select id="side"><option value="blue" ${s.side=="blue"?"selected":""}>Blue</option><option value="red" ${s.side=="red"?"selected":""}>Red</option></select></label><input id="pname" placeholder="Scenario name, e.g. If they ban Azir" aria-label="Scenario name"><button id="psave">Save this draft as a scenario</button></div>${s.plans.map((d,i)=>{const same=lanes.filter(l=>d.picks[l]&&d.picks[l]==s.m.picks[l]).length;return `<details class="row" style="display:block"><summary>${esc(d.name)} (${d.side} side), ${same} of 5 match the board now</summary><p>${names(d)}</p><button data-pdel="${i}">Delete</button></details>`}).join("")}</div>`,
+Home:()=>`<div class="card"><h3>About: how Prep Loop works</h3><p>Scout the opponent, plan the draft and save predictions. Play from your checklist, then mark what happened to see which beliefs held up.</p><p class="mute">Built with JetBrains tools: WebStorm, IntelliJ IDEA, Junie and JetBrains Air.</p></div>`};
+const prev=draw;draw=function(){prev();if(extra[tab])$("view").insertAdjacentHTML("beforeend",extra[tab]())};
+document.addEventListener("input",e=>{if(e.target.id=="onote"){s.oppNotes[s.m.opp.trim()]=e.target.value;save()}});
+document.addEventListener("change",e=>{if(e.target.id=="side"){s.side=e.target.value;save()}});
+document.addEventListener("click",e=>{const del=e.target.dataset.pdel;
+if(e.target.id=="psave"){s.plans.push({name:$("pname").value.trim()||"Scenario "+(s.plans.length+1),side:s.side,picks:{...s.m.picks}});save();draw();toast("Scenario saved")}
+else if(del!==undefined){s.plans.splice(+del,1);save();draw()}});
+draw()})();
 </script>
 </body></html>
